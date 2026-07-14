@@ -215,6 +215,7 @@ TTS_ENGINES = {
     "chatterbox_turbo": "Chatterbox Turbo",
     "tada": "TADA",
     "kokoro": "Kokoro",
+    "voxcpm": "VoxCPM2",
 }
 
 LLM_ENGINES = {
@@ -355,6 +356,20 @@ def _get_non_qwen_tts_configs() -> list[ModelConfig]:
             model_size="3B",
             size_mb=8000,
             languages=["en", "ar", "zh", "de", "es", "fr", "it", "ja", "pl", "pt"],
+        ),
+        ModelConfig(
+            model_name="voxcpm2",
+            display_name="VoxCPM2 2B (Windows CUDA)",
+            engine="voxcpm",
+            hf_repo_id="openbmb/VoxCPM2",
+            model_size="2B",
+            size_mb=5000,
+            supports_instruct=True,
+            languages=[
+                "ar", "my", "zh", "da", "nl", "en", "fi", "fr", "de", "el",
+                "he", "hi", "id", "it", "ja", "km", "ko", "lo", "ms", "no",
+                "pl", "pt", "ru", "es", "sw", "sv", "tl", "th", "tr", "vi",
+            ],
         ),
         ModelConfig(
             model_name="kokoro",
@@ -704,6 +719,10 @@ def get_tts_backend_for_engine(engine: str) -> TTSBackend:
             from .kokoro_backend import KokoroTTSBackend
 
             backend = KokoroTTSBackend()
+        elif engine == "voxcpm":
+            from .voxcpm_backend import VoxCPM2Backend
+
+            backend = VoxCPM2Backend()
         elif engine == "qwen_custom_voice":
             from .qwen_custom_voice_backend import QwenCustomVoiceBackend
 

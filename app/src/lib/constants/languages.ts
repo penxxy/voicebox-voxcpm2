@@ -22,8 +22,12 @@ export const ALL_LANGUAGES = {
   hi: 'Hindi',
   it: 'Italian',
   ja: 'Japanese',
+  id: 'Indonesian',
+  km: 'Khmer',
   ko: 'Korean',
+  lo: 'Lao',
   ms: 'Malay',
+  my: 'Burmese',
   nl: 'Dutch',
   no: 'Norwegian',
   pl: 'Polish',
@@ -31,7 +35,10 @@ export const ALL_LANGUAGES = {
   ru: 'Russian',
   sv: 'Swedish',
   sw: 'Swahili',
+  th: 'Thai',
+  tl: 'Tagalog',
   tr: 'Turkish',
+  vi: 'Vietnamese',
   zh: 'Chinese',
 } as const;
 
@@ -70,6 +77,11 @@ export const ENGINE_LANGUAGES: Record<string, readonly LanguageCode[]> = {
   tada: ['en', 'ar', 'zh', 'de', 'es', 'fr', 'it', 'ja', 'pl', 'pt'],
   kokoro: ['en', 'es', 'fr', 'hi', 'it', 'pt', 'ja', 'zh'],
   qwen_custom_voice: ['zh', 'en', 'ja', 'ko', 'de', 'fr', 'ru', 'pt', 'es', 'it'],
+  voxcpm: [
+    'ar', 'my', 'zh', 'da', 'nl', 'en', 'fi', 'fr', 'de', 'el',
+    'he', 'hi', 'id', 'it', 'ja', 'km', 'ko', 'lo', 'ms', 'no',
+    'pl', 'pt', 'ru', 'es', 'sw', 'sv', 'tl', 'th', 'tr', 'vi',
+  ],
 } as const;
 
 /** Helper: get language options for a given engine. */

@@ -4,6 +4,22 @@
 
 <h1 align="center">Voicebox</h1>
 
+> [!IMPORTANT]
+> This branch is an **unofficial, one-time Windows CUDA community build** that adds
+> VoxCPM2 voice cloning, text-based voice design, and delivery instructions to
+> [Voicebox](https://github.com/jamiepine/voicebox). It is not an official Voicebox
+> release and does not promise future upstream merges or maintenance.
+
+## VoxCPM2 community build
+
+- Windows 10/11 x64 and an NVIDIA GPU are required for VoxCPM2.
+- Install the desktop package from this repository's GitHub Release.
+- In **Settings > GPU Acceleration**, install or select the CUDA backend.
+- VoxCPM2 model weights download from the official `openbmb/VoxCPM2` repository on first use.
+- The app uses a separate data directory from official Voicebox, so both editions can coexist.
+
+See [COMMUNITY_BUILD.md](COMMUNITY_BUILD.md) for capabilities, limitations, and release scope.
+
 <p align="center">
   <strong>The open-source AI voice studio.</strong><br/>
   Clone any voice. Generate speech. Dictate into any app. Talk to agents in voices you own.<br/>
@@ -11,11 +27,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jamiepine/voicebox/releases">
-    <img src="https://img.shields.io/github/downloads/jamiepine/voicebox/total?style=flat&color=blue" alt="Downloads" />
+  <a href="https://github.com/penxxy/voicebox-voxcpm2-community-build/releases">
+    <img src="https://img.shields.io/github/downloads/penxxy/voicebox-voxcpm2-community-build/total?style=flat&color=blue" alt="Community build downloads" />
   </a>
-  <a href="https://github.com/jamiepine/voicebox/releases/latest">
-    <img src="https://img.shields.io/github/v/release/jamiepine/voicebox?style=flat" alt="Release" />
+  <a href="https://github.com/penxxy/voicebox-voxcpm2-community-build/releases/latest">
+    <img src="https://img.shields.io/github/v/release/penxxy/voicebox-voxcpm2-community-build?style=flat" alt="Community release" />
   </a>
   <a href="https://github.com/jamiepine/voicebox/stargazers">
     <img src="https://img.shields.io/github/stars/jamiepine/voicebox?style=flat" alt="Stars" />

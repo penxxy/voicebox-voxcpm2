@@ -117,7 +117,7 @@ pub fn show_dictate_window(app: &tauri::AppHandle) {
 }
 
 const LEGACY_PORT: u16 = 8000;
-pub(crate) const SERVER_PORT: u16 = 17493;
+pub(crate) const SERVER_PORT: u16 = 17593;
 
 /// Find a voicebox-server process listening on a given port (Windows only).
 ///
@@ -1393,7 +1393,6 @@ pub fn run() {
         .setup(|app| {
             #[cfg(desktop)]
             {
-                app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
                 app.handle().plugin(tauri_plugin_process::init())?;
 
                 // Resolve the active keyboard layout's V keycode now, on

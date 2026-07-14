@@ -243,7 +243,12 @@
     "discard": "Discard",
     "source": {
       "clone": "Clone from audio",
-      "builtin": "Built-in voice"
+      "builtin": "Built-in voice",
+      "design": "Design with text"
+    },
+    "design": {
+      "hint": "Describe a voice and VoxCPM2 will create it without a reference recording.",
+      "editHint": "This profile is generated from the voice description below."
     },
     "builtin": {
       "hint": "Choose a pre-built voice. These don't require an audio sample.",
@@ -265,6 +270,9 @@
       "language": "Language",
       "referenceText": "Reference Text",
       "referenceTextPlaceholder": "Enter the exact text spoken in the audio…",
+      "designPrompt": "Voice description",
+      "designPromptPlaceholder": "e.g. A calm, warm Chinese woman in her thirties, speaking clearly at a measured pace",
+      "designPromptHint": "Describe age, timbre, accent, emotion, pace, and speaking style.",
       "defaultEngine": "Default Engine",
       "noPreference": "No preference",
       "defaultEngineHint": "Auto-selects this engine when the profile is chosen.",
@@ -287,6 +295,7 @@
       "referenceRequired": "Reference text is required when adding a sample",
       "sampleRequired": "Audio sample is required",
       "referenceTextRequired": "Reference text is required",
+      "designPromptRequired": "Describe the voice you want to create",
       "audioTooLong": "Audio is too long ({{duration}}). Maximum duration is {{max}}.",
       "audioFailed": "Failed to validate audio file. Please try a different file."
     },
@@ -318,6 +327,7 @@
       "noVoiceSelectedDescription": "Please select a built-in voice.",
       "profileCreated": "Profile created",
       "profileCreatedBuiltin": "\"{{name}}\" has been created with a built-in voice.",
+      "profileCreatedDesigned": "\"{{name}}\" has been created from a voice description.",
       "profileCreatedSample": "\"{{name}}\" has been created with a sample.",
       "sampleRequired": "Audio sample required",
       "sampleRequiredDescription": "Please provide an audio sample to create the voice profile.",

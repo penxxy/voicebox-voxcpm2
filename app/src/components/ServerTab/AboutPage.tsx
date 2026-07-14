@@ -50,7 +50,7 @@ export function AboutPage() {
 
           <FadeIn delay={80}>
             <div className="space-y-1.5">
-              <h1 className="text-lg font-semibold">Voicebox</h1>
+              <h1 className="text-lg font-semibold">Voicebox VoxCPM2 Community</h1>
               <p className="text-xs text-muted-foreground/60 h-4">
                 {version ? `v${version}` : '\u00A0'}
               </p>
@@ -58,9 +58,14 @@ export function AboutPage() {
           </FadeIn>
 
           <FadeIn delay={160}>
-            <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-              {t('settings.about.tagline')}
-            </p>
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
+                {t('settings.about.tagline')}
+              </p>
+              <p className="text-xs text-muted-foreground/70">
+                Unofficial one-time Windows CUDA build with VoxCPM2 support.
+              </p>
+            </div>
           </FadeIn>
 
           <FadeIn delay={240}>
@@ -97,7 +102,7 @@ export function AboutPage() {
                 <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:text-muted-foreground transition-colors" />
               </a>
               <a
-                href="https://github.com/jamiepine/voicebox"
+                href="https://github.com/penxxy/voicebox-voxcpm2-community-build"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-2 rounded-lg border border-border/60 px-4 py-2 text-sm transition-colors hover:bg-muted/50"

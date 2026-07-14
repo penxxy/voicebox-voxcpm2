@@ -20,7 +20,9 @@ export interface ProfileFormDraft {
   description: string;
   language: string;
   personality: string;
-  referenceText: string;
+    referenceText: string;
+    designPrompt?: string;
+    voiceSource?: 'clone' | 'builtin' | 'design';
   sampleMode: 'upload' | 'record' | 'system';
   // Note: File objects can't be persisted, so we store metadata
   sampleFileName?: string;

@@ -14,6 +14,9 @@ accelerate>=0.26.0
 huggingface_hub>=0.20.0
 qwen-tts>=0.0.5
 
+# VoxCPM2 community Windows CUDA engine
+voxcpm @ git+https://github.com/OpenBMB/VoxCPM.git@616d3d3e630a9c96c2853250eef91b0f39dcd5fa
+
 # LuxTTS (voice cloning engine)
 # piper-phonemize needs custom index (no PyPI wheels)
 --find-links https://k2-fsa.github.io/icefall/piper_phonemize.html

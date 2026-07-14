@@ -1,0 +1,133 @@
+name: VoxCPM2 Community Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*-voxcpm2.*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Python build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+          pip install -r backend/requirements.txt
+          pip install --no-deps chatterbox-tts
+          pip install --no-deps hume-tada
+          pip install torch==2.11.0 torchvision==0.26.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cpu --force-reinstall
+
+      - name: Build bundled CPU server and MCP shim
+        shell: bash
+        run: |
+          cd backend
+          python build_binary.py
+          python build_binary.py --shim
+          PLATFORM=$(rustc --print host-tuple)
+          mkdir -p ../tauri/src-tauri/binaries
+          cp dist/voicebox-server.exe ../tauri/src-tauri/binaries/voicebox-server-${PLATFORM}.exe
+          cp dist/voicebox-mcp.exe ../tauri/src-tauri/binaries/voicebox-mcp-${PLATFORM}.exe
+
+      - uses: oven-sh/setup-bun@v2
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./tauri/src-tauri -> target"
+
+      - name: Install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build unsigned NSIS installer
+        working-directory: tauri
+        run: bun run tauri build --bundles nsis
+
+      - name: Create installer checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path release-assets -Force | Out-Null
+          Get-ChildItem tauri/src-tauri/target/release/bundle/nsis/*.exe | ForEach-Object {
+            Copy-Item $_.FullName release-assets/
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)" | Set-Content "release-assets/$($_.Name).sha256" -Encoding ascii
+          }
+
+      - name: Publish installer assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: RELEASE_NOTES.md
+          prerelease: true
+          files: |
+            release-assets/*.exe
+            release-assets/*.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: release-assets/
+          retention-days: 14
+
+  windows-cuda-backend:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+          pip install -r backend/requirements.txt
+          pip install --no-deps chatterbox-tts
+          pip install --no-deps hume-tada
+          pip install torch==2.11.0 torchvision==0.26.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu128 --force-reinstall --no-deps
+
+      - name: Verify CUDA-enabled torch build
+        run: |
+          python -c "import torch; assert torch.version.cuda; print(torch.__version__, torch.version.cuda)"
+
+      - name: Build CUDA server
+        working-directory: backend
+        env:
+          TORCH_CUDA_ARCH_LIST: "8.0;8.6;8.9;9.0;12.0+PTX"
+        run: python build_binary.py --cuda
+
+      - name: Split CUDA server and runtime libraries
+        run: |
+          python scripts/package_cuda.py backend/dist/voicebox-server-cuda/ --output release-assets/ --cuda-libs-version cu128-v1 --torch-compat ">=2.11.0,<2.12.0"
+
+      - name: Publish CUDA assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: RELEASE_NOTES.md
+          prerelease: true
+          files: |
+            release-assets/voicebox-server-cuda.tar.gz
+            release-assets/voicebox-server-cuda.tar.gz.sha256
+            release-assets/cuda-libs-cu128-v1.tar.gz
+            release-assets/cuda-libs-cu128-v1.tar.gz.sha256
+            release-assets/cuda-libs.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-cuda-backend
+          path: release-assets/
+          retention-days: 14
