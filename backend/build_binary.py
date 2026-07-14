@@ -205,6 +205,13 @@ def build_server(cuda=False, rocm=False):
             "requests",
             "--copy-metadata",
             "transformers",
+            # VoxCPM declares torchcodec as a dependency. PyInstaller detects
+            # its module, so transformers.audio_utils treats it as available
+            # and asks importlib.metadata for the version during AutoProcessor
+            # import. Without the dist-info directory, every Qwen TTS engine
+            # fails before model loading in the frozen CUDA backend.
+            "--copy-metadata",
+            "torchcodec",
             "--copy-metadata",
             "huggingface-hub",
             "--copy-metadata",

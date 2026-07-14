@@ -15,6 +15,7 @@ Unofficial one-time Windows CUDA build based on Voicebox 0.5.0.
 - shared profiles, samples, history, backend settings, and default model cache with official Voicebox
 - separate application runtime and GPU backend directory
 - matching downloadable CUDA backend archives
+- fixed switching from VoxCPM2 back to Qwen3-TTS in the frozen CUDA backend
 
 ## Install
 

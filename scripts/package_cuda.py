@@ -96,6 +96,17 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def validate_frozen_metadata(onedir_path: Path) -> None:
+    """Fail before packaging when runtime package metadata is incomplete."""
+    torchcodec_metadata = list(onedir_path.rglob("torchcodec-*.dist-info/METADATA"))
+    if not torchcodec_metadata:
+        raise RuntimeError(
+            "Frozen CUDA backend is missing torchcodec distribution metadata. "
+            "Transformers will detect the bundled torchcodec module but fail "
+            "while importing AutoProcessor, breaking Qwen TTS engines."
+        )
+
+
 def package(
     onedir_path: Path,
     output_dir: Path,
@@ -103,6 +114,7 @@ def package(
     torch_compat: str,
 ):
     output_dir.mkdir(parents=True, exist_ok=True)
+    validate_frozen_metadata(onedir_path)
 
     # Collect all files in the onedir output, split into core vs nvidia
     core_files = []
