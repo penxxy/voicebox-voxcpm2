@@ -286,16 +286,7 @@ async def get_model_status():
                             if has_model_weights:
                                 break
 
-                        has_incomplete = False
-                        try:
-                            cache_dir = hf_constants.HF_HUB_CACHE
-                            blobs_dir = Path(cache_dir) / ("models--" + repo_id.replace("/", "--")) / "blobs"
-                            if blobs_dir.exists():
-                                has_incomplete = any(blobs_dir.glob("*.incomplete"))
-                        except Exception:
-                            pass
-
-                        if has_model_weights and not has_incomplete:
+                        if has_model_weights:
                             downloaded = True
                             try:
                                 total_size = sum(revision.size_on_disk for revision in repo.revisions)
@@ -310,32 +301,28 @@ async def get_model_status():
                     repo_cache = Path(cache_dir) / ("models--" + config["hf_repo_id"].replace("/", "--"))
 
                     if repo_cache.exists():
-                        blobs_dir = repo_cache / "blobs"
-                        has_incomplete = blobs_dir.exists() and any(blobs_dir.glob("*.incomplete"))
+                        snapshots_dir = repo_cache / "snapshots"
+                        has_model_files = False
+                        if snapshots_dir.exists():
+                            has_model_files = (
+                                any(snapshots_dir.rglob("*.bin"))
+                                or any(snapshots_dir.rglob("*.safetensors"))
+                                or any(snapshots_dir.rglob("*.pt"))
+                                or any(snapshots_dir.rglob("*.pth"))
+                                or any(snapshots_dir.rglob("*.npz"))
+                            )
 
-                        if not has_incomplete:
-                            snapshots_dir = repo_cache / "snapshots"
-                            has_model_files = False
-                            if snapshots_dir.exists():
-                                has_model_files = (
-                                    any(snapshots_dir.rglob("*.bin"))
-                                    or any(snapshots_dir.rglob("*.safetensors"))
-                                    or any(snapshots_dir.rglob("*.pt"))
-                                    or any(snapshots_dir.rglob("*.pth"))
-                                    or any(snapshots_dir.rglob("*.npz"))
+                        if has_model_files:
+                            downloaded = True
+                            try:
+                                total_size = sum(
+                                    f.stat().st_size
+                                    for f in repo_cache.rglob("*")
+                                    if f.is_file() and not f.name.endswith(".incomplete")
                                 )
-
-                            if has_model_files:
-                                downloaded = True
-                                try:
-                                    total_size = sum(
-                                        f.stat().st_size
-                                        for f in repo_cache.rglob("*")
-                                        if f.is_file() and not f.name.endswith(".incomplete")
-                                    )
-                                    size_mb = total_size / (1024 * 1024)
-                                except Exception:
-                                    pass
+                                size_mb = total_size / (1024 * 1024)
+                            except Exception:
+                                pass
                 except Exception:
                     pass
 

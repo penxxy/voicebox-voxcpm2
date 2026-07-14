@@ -34,8 +34,11 @@ def _build_app(env_origins: str = "") -> FastAPI:
         "http://127.0.0.1:5173",
         "http://localhost:17493",
         "http://127.0.0.1:17493",
+        "http://localhost:17593",
+        "http://127.0.0.1:17593",
         "tauri://localhost",
         "https://tauri.localhost",
+        "http://tauri.localhost",
     ]
     _cors_origins = _default_origins + [o.strip() for o in env_origins.split(",") if o.strip()]
 
@@ -90,8 +93,11 @@ class TestCORSDefaultOrigins:
         "http://127.0.0.1:5173",
         "http://localhost:17493",
         "http://127.0.0.1:17493",
+        "http://localhost:17593",
+        "http://127.0.0.1:17593",
         "tauri://localhost",
         "https://tauri.localhost",
+        "http://tauri.localhost",
     ])
     def test_allowed_origins(self, client, origin):
         headers = _get_with_origin(client, origin)

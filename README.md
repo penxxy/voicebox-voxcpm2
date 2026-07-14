@@ -10,13 +10,14 @@
 > [Voicebox](https://github.com/jamiepine/voicebox). It is not an official Voicebox
 > release and does not promise future upstream merges or maintenance.
 
-## VoxCPM2 community build
+## voicebox-voxcpm2
 
 - Windows 10/11 x64 and an NVIDIA GPU are required for VoxCPM2.
 - Install the desktop package from this repository's GitHub Release.
 - In **Settings > GPU Acceleration**, install or select the CUDA backend.
 - VoxCPM2 model weights download from the official `openbmb/VoxCPM2` repository on first use.
-- The app uses a separate data directory from official Voicebox, so both editions can coexist.
+- Existing Voicebox profiles, samples, history, backend settings, and the default model cache are shared.
+- The installation, local port, WebView preferences, and GPU backend runtime remain isolated, so both apps can coexist.
 
 See [COMMUNITY_BUILD.md](COMMUNITY_BUILD.md) for capabilities, limitations, and release scope.
 
@@ -27,11 +28,11 @@ See [COMMUNITY_BUILD.md](COMMUNITY_BUILD.md) for capabilities, limitations, and 
 </p>
 
 <p align="center">
-  <a href="https://github.com/penxxy/voicebox-voxcpm2-community-build/releases">
-    <img src="https://img.shields.io/github/downloads/penxxy/voicebox-voxcpm2-community-build/total?style=flat&color=blue" alt="Community build downloads" />
+  <a href="https://github.com/penxxy/voicebox-voxcpm2/releases">
+    <img src="https://img.shields.io/github/downloads/penxxy/voicebox-voxcpm2/total?style=flat&color=blue" alt="voicebox-voxcpm2 downloads" />
   </a>
-  <a href="https://github.com/penxxy/voicebox-voxcpm2-community-build/releases/latest">
-    <img src="https://img.shields.io/github/v/release/penxxy/voicebox-voxcpm2-community-build?style=flat" alt="Community release" />
+  <a href="https://github.com/penxxy/voicebox-voxcpm2/releases/latest">
+    <img src="https://img.shields.io/github/v/release/penxxy/voicebox-voxcpm2?style=flat" alt="voicebox-voxcpm2 release" />
   </a>
   <a href="https://github.com/jamiepine/voicebox/stargazers">
     <img src="https://img.shields.io/github/stars/jamiepine/voicebox?style=flat" alt="Stars" />
@@ -300,23 +301,23 @@ Voicebox exposes a REST API for integrating voice I/O into your own apps and age
 
 ```bash
 # Generate speech
-curl -X POST http://127.0.0.1:17493/generate \
+curl -X POST http://127.0.0.1:17593/generate \
   -H "Content-Type: application/json" \
   -d '{"text": "Hello world", "profile_id": "abc123", "language": "en"}'
 
 # Agent voice output — any app or script can speak in a cloned voice
-curl -X POST http://127.0.0.1:17493/speak \
+curl -X POST http://127.0.0.1:17593/speak \
   -H "Content-Type: application/json" \
   -H "X-Voicebox-Client-Id: my-script" \
   -d '{"text": "Deploy complete.", "profile": "Morgan"}'
 
 # Transcribe an audio file
-curl -X POST http://127.0.0.1:17493/transcribe \
+curl -X POST http://127.0.0.1:17593/transcribe \
   -F "audio=@recording.wav" \
   -F "model=whisper-turbo"
 
 # List voice profiles
-curl http://127.0.0.1:17493/profiles
+curl http://127.0.0.1:17593/profiles
 ```
 
 `POST /speak` accepts `profile` as a name (case-insensitive) or id, and resolves via the same precedence as the MCP tool: explicit arg → per-client binding → `capture_settings.default_playback_voice_id`.
@@ -330,7 +331,7 @@ Voicebox ships a built-in **Model Context Protocol** server so any MCP-aware age
 ```
 claude mcp add voicebox \
   --transport http \
-  --url http://127.0.0.1:17493/mcp \
+  --url http://127.0.0.1:17593/mcp \
   --header "X-Voicebox-Client-Id: claude-code"
 ```
 
@@ -340,7 +341,7 @@ claude mcp add voicebox \
 {
   "mcpServers": {
     "voicebox": {
-      "url": "http://127.0.0.1:17493/mcp",
+      "url": "http://127.0.0.1:17593/mcp",
       "headers": { "X-Voicebox-Client-Id": "cursor" }
     }
   }
@@ -373,7 +374,7 @@ await voicebox.speak({
 
 **Use cases:** agent dev loops (voice in, voice out), game dialogue, podcast production, accessibility tools, voice assistants, content automation.
 
-Full API documentation available at `http://127.0.0.1:17493/docs`.
+Full API documentation available at `http://127.0.0.1:17593/docs`.
 
 ---
 

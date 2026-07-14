@@ -22,7 +22,7 @@ import tarfile
 from pathlib import Path
 from typing import Optional
 
-from ..config import get_data_dir
+from ..config import get_runtime_dir
 from ..utils.progress import get_progress_manager
 from .. import __version__
 
@@ -45,7 +45,7 @@ _download_lock = asyncio.Lock()
 
 def get_backends_dir() -> Path:
     """Directory where downloaded backend binaries are stored."""
-    d = get_data_dir() / "backends"
+    d = get_runtime_dir() / "backends"
     d.mkdir(parents=True, exist_ok=True)
     return d
 

@@ -402,24 +402,36 @@ async fn start_server(
     // Brief wait for port to be released
     std::thread::sleep(std::time::Duration::from_millis(200));
 
-    // Get app data directory
-    let data_dir = app
+    // Keep this app's runtime isolated, but reuse upstream Voicebox user data
+    // so existing profiles, history, settings, and model cache stay visible.
+    let runtime_dir = app
         .path()
         .app_data_dir()
         .map_err(|e| format!("Failed to get app data dir: {}", e))?;
+    let data_dir = if cfg!(windows) {
+        std::env::var_os("APPDATA")
+            .map(std::path::PathBuf::from)
+            .map(|path| path.join("sh.voicebox.app"))
+            .unwrap_or_else(|| runtime_dir.clone())
+    } else {
+        runtime_dir.clone()
+    };
 
-    // Ensure data directory exists
+    // Ensure both shared user data and app-specific runtime storage exist.
     std::fs::create_dir_all(&data_dir)
         .map_err(|e| format!("Failed to create data dir: {}", e))?;
+    std::fs::create_dir_all(&runtime_dir)
+        .map_err(|e| format!("Failed to create runtime dir: {}", e))?;
 
     println!("=================================================================");
     println!("Starting voicebox-server sidecar");
-    println!("Data directory: {:?}", data_dir);
+    println!("Shared Voicebox data directory: {:?}", data_dir);
+    println!("voicebox-voxcpm2 runtime directory: {:?}", runtime_dir);
     println!("Remote mode: {}", remote.unwrap_or(false));
 
     // Check for ROCm backend in data directory (onedir layout: backends/rocm/)
     let rocm_binary = {
-        let rocm_dir = data_dir.join("backends").join("rocm");
+        let rocm_dir = runtime_dir.join("backends").join("rocm");
         let rocm_name = if cfg!(windows) {
             "voicebox-server-rocm.exe"
         } else {
@@ -458,7 +470,7 @@ async fn start_server(
 
     // Check for CUDA backend in data directory (onedir layout: backends/cuda/)
     let cuda_binary = {
-        let cuda_dir = data_dir.join("backends").join("cuda");
+        let cuda_dir = runtime_dir.join("backends").join("cuda");
         let cuda_name = if cfg!(windows) {
             "voicebox-server-cuda.exe"
         } else {
@@ -540,6 +552,10 @@ async fn start_server(
         .to_str()
         .ok_or_else(|| "Invalid data dir path".to_string())?
         .to_string();
+    let runtime_dir_str = runtime_dir
+        .to_str()
+        .ok_or_else(|| "Invalid runtime dir path".to_string())?
+        .to_string();
     let port_str = SERVER_PORT.to_string();
     let parent_pid_str = std::process::id().to_string();
     let is_remote = remote.unwrap_or(false);
@@ -555,7 +571,7 @@ async fn start_server(
     // None on app launch, so fall back to the persisted choice on disk.
     let backend_override = {
         let in_memory = state.backend_override.lock().unwrap().clone();
-        in_memory.or_else(|| read_persisted_backend_override(&data_dir))
+        in_memory.or_else(|| read_persisted_backend_override(&runtime_dir))
     };
 
     // Honor a pinned GPU variant by ignoring the other one — but only when the
@@ -580,7 +596,7 @@ async fn start_server(
             println!("Launching ROCm backend: {:?} (cwd: {:?})", rocm_path, rocm_dir);
             let mut cmd = app.shell().command(rocm_path.to_str().unwrap());
             cmd = cmd.current_dir(rocm_dir);
-            cmd = cmd.args(["--data-dir", &data_dir_str, "--port", &port_str, "--parent-pid", &parent_pid_str]);
+            cmd = cmd.args(["--data-dir", &data_dir_str, "--runtime-dir", &runtime_dir_str, "--port", &port_str, "--parent-pid", &parent_pid_str]);
             if is_remote { cmd = cmd.args(["--host", "0.0.0.0"]); }
             if let Some(ref dir) = effective_models_dir { cmd = cmd.env("VOICEBOX_MODELS_DIR", dir); }
             match cmd.spawn() {
@@ -595,7 +611,7 @@ async fn start_server(
                 println!("Launching CUDA backend: {:?} (cwd: {:?})", cuda_path, cuda_dir);
                 let mut cmd = app.shell().command(cuda_path.to_str().unwrap());
                 cmd = cmd.current_dir(cuda_dir);
-                cmd = cmd.args(["--data-dir", &data_dir_str, "--port", &port_str, "--parent-pid", &parent_pid_str]);
+                cmd = cmd.args(["--data-dir", &data_dir_str, "--runtime-dir", &runtime_dir_str, "--port", &port_str, "--parent-pid", &parent_pid_str]);
                 if is_remote { cmd = cmd.args(["--host", "0.0.0.0"]); }
                 if let Some(ref dir) = effective_models_dir { cmd = cmd.env("VOICEBOX_MODELS_DIR", dir); }
                 match cmd.spawn() {
@@ -609,7 +625,7 @@ async fn start_server(
             result
         } else {
             // Fall back to bundled CPU sidecar
-            sidecar = sidecar.args(["--data-dir", &data_dir_str, "--port", &port_str, "--parent-pid", &parent_pid_str]);
+            sidecar = sidecar.args(["--data-dir", &data_dir_str, "--runtime-dir", &runtime_dir_str, "--port", &port_str, "--parent-pid", &parent_pid_str]);
             if is_remote { sidecar = sidecar.args(["--host", "0.0.0.0"]); }
             if let Some(ref dir) = effective_models_dir { sidecar = sidecar.env("VOICEBOX_MODELS_DIR", dir); }
             println!("Spawning bundled CPU server process...");
@@ -618,7 +634,7 @@ async fn start_server(
     } else {
         // Override forces CPU — use bundled sidecar, GPU binary stays on disk
         println!("Backend override=cpu: using bundled CPU sidecar");
-        sidecar = sidecar.args(["--data-dir", &data_dir_str, "--port", &port_str, "--parent-pid", &parent_pid_str]);
+        sidecar = sidecar.args(["--data-dir", &data_dir_str, "--runtime-dir", &runtime_dir_str, "--port", &port_str, "--parent-pid", &parent_pid_str]);
         if is_remote {
             sidecar = sidecar.args(["--host", "0.0.0.0"]);
         }

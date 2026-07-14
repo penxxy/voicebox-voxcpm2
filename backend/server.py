@@ -257,6 +257,12 @@ if __name__ == "__main__":
             help="Data directory for database, profiles, and generated audio",
         )
         parser.add_argument(
+            "--runtime-dir",
+            type=str,
+            default=None,
+            help="App-specific directory for GPU backends, logs, and watchdog state",
+        )
+        parser.add_argument(
             "--parent-pid",
             type=int,
             default=None,
@@ -274,15 +280,24 @@ if __name__ == "__main__":
 
         logger.info(f"Backend variant: {os.environ.get('VOICEBOX_BACKEND_VARIANT', 'cpu').upper()}")
 
+        if args.runtime_dir:
+            os.environ["VOICEBOX_RUNTIME_DIR"] = args.runtime_dir
+
         # Register parent watchdog to start after server is fully ready
         if args.parent_pid is not None:
             _parent_pid = args.parent_pid
-            _data_dir = args.data_dir
+            _runtime_dir = args.runtime_dir or args.data_dir
             @app.on_event("startup")
             async def _on_startup():
-                _start_parent_watchdog(_parent_pid, _data_dir)
+                _start_parent_watchdog(_parent_pid, _runtime_dir)
 
-        logger.info(f"Parsed arguments: host={args.host}, port={args.port}, data_dir={args.data_dir}")
+        logger.info(
+            "Parsed arguments: host=%s, port=%s, data_dir=%s, runtime_dir=%s",
+            args.host,
+            args.port,
+            args.data_dir,
+            args.runtime_dir,
+        )
 
         # Set data directory if provided
         if args.data_dir:

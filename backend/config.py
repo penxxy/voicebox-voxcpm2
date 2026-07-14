@@ -60,6 +60,16 @@ def get_data_dir() -> Path:
     return _data_dir
 
 
+def get_runtime_dir() -> Path:
+    """Get app-specific runtime storage without changing shared user data."""
+    runtime_dir = os.environ.get("VOICEBOX_RUNTIME_DIR")
+    if runtime_dir:
+        path = Path(runtime_dir).resolve()
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+    return _data_dir
+
+
 def to_storage_path(path: str | Path) -> str:
     """Convert a filesystem path to a DB-safe path relative to the data dir."""
     resolved_path = Path(path).resolve()

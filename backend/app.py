@@ -174,6 +174,8 @@ def _configure_cors(application: FastAPI) -> None:
         "http://127.0.0.1:5173",
         "http://localhost:17493",
         "http://127.0.0.1:17493",
+        "http://localhost:17593",
+        "http://127.0.0.1:17593",
         "tauri://localhost",  # Tauri webview (macOS)
         "https://tauri.localhost",  # Tauri webview (Windows/Linux)
         "http://tauri.localhost",  # Tauri webview (Windows, some builds)

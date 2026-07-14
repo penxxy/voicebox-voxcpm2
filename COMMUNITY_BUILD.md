@@ -1,4 +1,4 @@
-# Voicebox VoxCPM2 Community Build
+# voicebox-voxcpm2
 
 This repository is a one-time community contribution based on Voicebox 0.5.0.
 Its purpose is to let Windows users try VoxCPM2 inside the existing Voicebox UI
@@ -15,12 +15,15 @@ VoxCPM2 is intentionally blocked when CUDA is unavailable. Other Voicebox
 engines retain their upstream behavior, but this community release is tested
 only on the Windows NVIDIA configuration above.
 
-The community app uses its own application identifier, data directory, and
-local backend port (`17593`). It can run beside upstream Voicebox, which uses
-port `17493`, without sharing profiles, settings, or backend processes.
+The app uses its own application identifier, installation directory, runtime
+directory, and local backend port (`17593`). It shares upstream Voicebox user
+data in `%APPDATA%\\sh.voicebox.app`, so existing profiles, samples, history,
+backend settings, and the default model cache stay available. GPU backend
+binaries and backend-selection state remain isolated from upstream Voicebox,
+which continues to use port `17493`.
 
 The in-app CUDA downloader is pinned to
-`penxxy/voicebox-voxcpm2-community-build`. Publish the release under that exact
+`penxxy/voicebox-voxcpm2`. Publish the release under that exact
 repository name, or update `GITHUB_RELEASES_URL` in `backend/services/cuda.py`
 before building.
 
@@ -32,7 +35,8 @@ before building.
 - natural-language delivery instructions for cloned voices
 - text-only voice design profiles
 - the 30 language codes published for VoxCPM2
-- isolated application data and CUDA backend directories
+- shared Voicebox profiles, history, settings, and default model cache
+- isolated application runtime and GPU backend directories
 
 ## Maintenance policy
 

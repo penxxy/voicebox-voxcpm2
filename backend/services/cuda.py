@@ -21,13 +21,13 @@ import tarfile
 from pathlib import Path
 from typing import Optional
 
-from ..config import get_data_dir
+from ..config import get_runtime_dir
 from ..utils.progress import get_progress_manager
 from .. import __version__
 
 logger = logging.getLogger(__name__)
 
-GITHUB_RELEASES_URL = "https://github.com/penxxy/voicebox-voxcpm2-community-build/releases/download"
+GITHUB_RELEASES_URL = "https://github.com/penxxy/voicebox-voxcpm2/releases/download"
 
 PROGRESS_KEY = "cuda-backend"
 
@@ -44,7 +44,7 @@ _download_lock = asyncio.Lock()
 
 def get_backends_dir() -> Path:
     """Directory where downloaded backend binaries are stored."""
-    d = get_data_dir() / "backends"
+    d = get_runtime_dir() / "backends"
     d.mkdir(parents=True, exist_ok=True)
     return d
 

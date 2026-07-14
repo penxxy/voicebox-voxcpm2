@@ -1,4 +1,4 @@
-# Voicebox VoxCPM2 Community Build 0.5.0-voxcpm2.1
+# voicebox-voxcpm2 0.5.0-voxcpm2.1
 
 Unofficial one-time Windows CUDA build based on Voicebox 0.5.0.
 
@@ -8,7 +8,8 @@ Unofficial one-time Windows CUDA build based on Voicebox 0.5.0.
 - text-only voice design profiles
 - delivery instructions for cloned VoxCPM2 voices
 - VoxCPM2's published 30-language set
-- separate app data from official Voicebox
+- shared profiles, samples, history, backend settings, and default model cache with official Voicebox
+- separate application runtime and GPU backend directory
 - matching downloadable CUDA backend archives
 
 ## Install

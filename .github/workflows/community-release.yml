@@ -1,4 +1,4 @@
-name: VoxCPM2 Community Release
+name: voicebox-voxcpm2 Release
 
 on:
   workflow_dispatch:
