@@ -1,5 +1,9 @@
 # voicebox-voxcpm2 0.5.0-voxcpm2.1
 
+> **普通用户只需下载 `voicebox-voxcpm2_0.5.0-voxcpm2.1_x64-setup.exe`。其余文件由软件按需自动下载，请勿手动安装。**
+
+> **Most users only need the Windows installer above. The remaining assets are downloaded automatically when the CUDA backend is installed.**
+
 Unofficial one-time Windows CUDA build based on Voicebox 0.5.0.
 
 ## What is included
