@@ -79,7 +79,9 @@ export interface GenerationRequest {
     | 'chatterbox_turbo'
     | 'tada'
     | 'kokoro'
-    | 'voxcpm';
+    | 'voxcpm'
+    | 'indextts'
+    | 'dots_tts';
   instruct?: string;
   /** When true and the profile has a personality prompt, input text is rewritten in-character before TTS. */
   personality?: boolean;
@@ -117,6 +119,40 @@ export interface GenerationResponse {
   created_at: string;
   versions?: GenerationVersionResponse[];
   active_version_id?: string;
+}
+
+export type VoiceConversionStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
+
+export interface VoiceConversionResponse {
+  id: string;
+  source_kind: 'upload' | 'capture' | 'generation';
+  source_id?: string | null;
+  source_audio_path: string;
+  target_kind: 'upload' | 'profile_sample';
+  target_profile_id?: string | null;
+  target_sample_id?: string | null;
+  target_audio_path: string;
+  output_audio_path?: string | null;
+  mode: 'timbre' | 'timbre_and_style';
+  parameters: {
+    quality?: 'fast' | 'balanced' | 'fine';
+    diffusion_steps?: number;
+    similarity?: number;
+    intelligibility?: number;
+    length_adjust?: number;
+  };
+  status: VoiceConversionStatus;
+  stage: string;
+  progress: number;
+  error?: string | null;
+  duration?: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface VoiceConversionListResponse {
+  items: VoiceConversionResponse[];
+  total: number;
 }
 
 export interface HistoryQuery {

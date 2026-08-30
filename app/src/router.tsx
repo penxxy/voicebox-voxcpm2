@@ -23,6 +23,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { StoriesTab } from '@/components/StoriesTab/StoriesTab';
 import { Toaster } from '@/components/ui/toaster';
 import { VoicesTab } from '@/components/VoicesTab/VoicesTab';
+import { VoiceConversionTab } from '@/components/VoiceConversionTab/VoiceConversionTab';
 import { useGenerationProgress } from '@/lib/hooks/useGenerationProgress';
 import { useModelDownloadToast } from '@/lib/hooks/useModelDownloadToast';
 import { MODEL_DISPLAY_NAMES, useRestoreActiveTasks } from '@/lib/hooks/useRestoreActiveTasks';
@@ -111,6 +112,12 @@ const voicesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/voices',
   component: VoicesTab,
+});
+
+const conversionRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/convert',
+  component: VoiceConversionTab,
 });
 
 // Captures route (prototype — will replace AudioTab once the new flow is ready)
@@ -205,6 +212,7 @@ const routeTree = rootRoute.addChildren([
   storiesRoute,
   capturesRoute,
   voicesRoute,
+  conversionRoute,
   effectsRoute,
   modelsRoute,
   settingsRoute.addChildren([

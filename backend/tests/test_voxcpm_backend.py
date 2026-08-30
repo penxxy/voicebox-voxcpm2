@@ -54,6 +54,29 @@ async def test_cloned_voice_passes_reference_and_delivery_instruction(tmp_path):
     kwargs = backend.model.last_kwargs
     assert kwargs["text"] == "(speak slowly)Hello"
     assert kwargs["reference_wav_path"] == str(reference)
+    assert "prompt_wav_path" not in kwargs
+    assert "prompt_text" not in kwargs
+
+
+@pytest.mark.asyncio
+async def test_cloned_voice_uses_hifi_continuation_without_instruction(tmp_path):
+    reference = tmp_path / "reference.wav"
+    reference.write_bytes(b"placeholder")
+    backend = VoxCPM2Backend()
+    backend.model = FakeVoxCPM()
+
+    await backend.generate(
+        "Hello",
+        {
+            "voice_type": "cloned",
+            "ref_audio": str(reference),
+            "ref_text": "Reference words",
+        },
+    )
+
+    kwargs = backend.model.last_kwargs
+    assert kwargs["text"] == "Hello"
+    assert kwargs["reference_wav_path"] == str(reference)
     assert kwargs["prompt_wav_path"] == str(reference)
     assert kwargs["prompt_text"] == "Reference words"
 

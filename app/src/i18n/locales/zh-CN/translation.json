@@ -16,6 +16,7 @@
     "stories": "故事",
     "captures": "捕获",
     "voices": "声音",
+    "convert": "声音转换",
     "effects": "效果",
     "audio": "音频",
     "models": "模型",
@@ -1158,6 +1159,7 @@
     "unknownSize": "未知大小",
     "sections": {
       "voiceGeneration": "语音生成",
+      "voiceConversion": "声音转换",
       "transcription": "语音转录",
       "languageModels": "语言模型"
     },

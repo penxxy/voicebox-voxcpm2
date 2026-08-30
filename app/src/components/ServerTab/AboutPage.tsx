@@ -50,7 +50,7 @@ export function AboutPage() {
 
           <FadeIn delay={80}>
             <div className="space-y-1.5">
-              <h1 className="text-lg font-semibold">voicebox-voxcpm2</h1>
+              <h1 className="text-lg font-semibold">Voicebox Extended</h1>
               <p className="text-xs text-muted-foreground/60 h-4">
                 {version ? `v${version}` : '\u00A0'}
               </p>
@@ -63,7 +63,7 @@ export function AboutPage() {
                 {t('settings.about.tagline')}
               </p>
               <p className="text-xs text-muted-foreground/70">
-                Unofficial one-time Windows CUDA build with VoxCPM2 support.
+                Unofficial Windows CUDA build with additional TTS engines and voice conversion.
               </p>
             </div>
           </FadeIn>
@@ -102,7 +102,7 @@ export function AboutPage() {
                 <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:text-muted-foreground transition-colors" />
               </a>
               <a
-                href="https://github.com/penxxy/voicebox-voxcpm2"
+                href="https://github.com/penxxy/voicebox-extended"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-2 rounded-lg border border-border/60 px-4 py-2 text-sm transition-colors hover:bg-muted/50"

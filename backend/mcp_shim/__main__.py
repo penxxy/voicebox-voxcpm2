@@ -5,7 +5,7 @@ JSON-RPC message to ``http://127.0.0.1:<port>/mcp/``, and stream the
 server's response back. The Voicebox server does all the real work.
 
 Environment variables:
-  VOICEBOX_PORT       voicebox-voxcpm2 server port (default 17593).
+  VOICEBOX_PORT       Voicebox Extended server port (default 17593).
   VOICEBOX_HOST       Host (default 127.0.0.1).
   VOICEBOX_CLIENT_ID  Forwarded as X-Voicebox-Client-Id on every request.
 

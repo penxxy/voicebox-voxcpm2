@@ -71,6 +71,8 @@ const DEFAULT_ENGINE_OPTIONS = [
   { value: 'tada', label: 'TADA' },
   { value: 'kokoro', label: 'Kokoro 82M' },
   { value: 'voxcpm', label: 'VoxCPM2 2B' },
+  { value: 'indextts', label: 'IndexTTS 2.5' },
+  { value: 'dots_tts', label: 'dots.tts SOAR' },
 ] as const;
 
 function makeProfileSchema(t: (key: string) => string) {

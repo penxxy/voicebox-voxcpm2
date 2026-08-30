@@ -68,6 +68,9 @@ setup-python:
     {{ pip }} install --no-deps chatterbox-tts
     # HumeAI TADA pins torch>=2.7,<2.8 which conflicts with our torch>=2.1
     {{ pip }} install --no-deps hume-tada
+    # dots.tts requires NumPy 2 in package metadata, but its runtime is
+    # compatible with Voicebox's NumPy 1.26. Install the pinned source only.
+    {{ pip }} install --no-deps git+https://github.com/studio-dots-ai/dots.tts.git@32407a55228630475c48ecdb2c4e2c0f9c09e030
     # Apple Silicon: install MLX backend
     if [ "$(uname -m)" = "arm64" ] && [ "$(uname)" = "Darwin" ]; then
         echo "Detected Apple Silicon — installing MLX dependencies..."
@@ -109,6 +112,7 @@ setup-python:
     & "{{ pip }}" install -r {{ backend_dir }}/requirements.txt
     & "{{ pip }}" install --no-deps chatterbox-tts
     & "{{ pip }}" install --no-deps hume-tada
+    & "{{ pip }}" install --no-deps git+https://github.com/studio-dots-ai/dots.tts.git@32407a55228630475c48ecdb2c4e2c0f9c09e030
     & "{{ pip }}" install git+https://github.com/QwenLM/Qwen3-TTS.git
     & "{{ pip }}" install pyinstaller ruff pytest pytest-asyncio -q
     Write-Host "Python environment ready."
@@ -214,6 +218,22 @@ kill:
 
 # ─── Build ────────────────────────────────────────────────────────────
 
+# Install only IndexTTS's conflicting packages into a private worker runtime.
+[windows]
+setup-indextts-worker:
+    if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { throw "uv is required to build the IndexTTS worker" }; \
+    New-Item -ItemType Directory -Path ".indextts-runtime" -Force | Out-Null; \
+    uv pip install --python "{{ python }}" --target .indextts-runtime --upgrade --no-deps "git+https://github.com/index-tts/index-tts.git@ee40fa7d6c6b8a2c7f06105f9f1e65775b74868c" openai-whisper cn2an jieba json5 munch omegaconf sentencepiece textstat g2p-en fugashi unidic-lite descript-audiotools==0.7.2 librosa==0.10.2.post1 ffmpeg-python; \
+    uv pip install --python "{{ python }}" --target .indextts-runtime --upgrade transformers==4.52.1 tokenizers==0.21.0 numpy==2.2.6 numba==0.63.0 safetensors==0.5.2
+
+# Fetch the exact upstream Seed-VC source bundled with the CUDA backend.
+[windows]
+setup-seedvc-worker:
+    $ErrorActionPreference = "Stop"; \
+    if (-not (Test-Path ".seedvc-source/.git")) { git clone https://github.com/Plachtaa/seed-vc.git .seedvc-source }; \
+    git -C .seedvc-source fetch origin 51383efd921027683c89e5348211d93ff12ac2a8 --depth 1; \
+    git -C .seedvc-source checkout --detach 51383efd921027683c89e5348211d93ff12ac2a8
+
 # Build everything (server binary + desktop app)
 build: build-server build-tauri
 
@@ -233,13 +253,17 @@ build-server: _ensure-venv
     Copy-Item "backend/dist/voicebox-server.exe" "{{ tauri_dir }}/src-tauri/binaries/voicebox-server-$triple.exe" -Force; \
     Write-Host "Copied sidecar: voicebox-server-$triple.exe"
 
-# Build CUDA server binary and place in app data dir for local testing
+# Build CUDA server binary and place in app data dir for local testing.
+# Keep the legacy app identifier so existing downloads remain reusable after the public rename.
 [windows]
-build-server-cuda: _ensure-venv
+build-server-cuda: _ensure-venv setup-indextts-worker setup-seedvc-worker
     $ErrorActionPreference = "Stop"; \
     $env:PATH = "{{ venv_bin }};$env:PATH"; \
     & "{{ python }}" backend/build_binary.py --cuda; \
     if ($LASTEXITCODE -ne 0) { throw "build_binary.py --cuda failed with exit code $LASTEXITCODE" }; \
+    & "{{ python }}" backend/build_indextts_worker.py; \
+    if ($LASTEXITCODE -ne 0) { throw "build_indextts_worker.py failed with exit code $LASTEXITCODE" }; \
+    Copy-Item "backend/dist/indextts-worker" "backend/dist/voicebox-server-cuda/indextts-worker" -Recurse -Force; \
     $dest = "$env:APPDATA/io.github.penxxy.voicebox-voxcpm2/backends/cuda"; \
     if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }; \
     New-Item -ItemType Directory -Path $dest -Force | Out-Null; \

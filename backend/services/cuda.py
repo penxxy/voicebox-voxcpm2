@@ -27,13 +27,13 @@ from .. import __version__
 
 logger = logging.getLogger(__name__)
 
-GITHUB_RELEASES_URL = "https://github.com/penxxy/voicebox-voxcpm2/releases/download"
+GITHUB_RELEASES_URL = "https://github.com/penxxy/voicebox-extended/releases/download"
 
 PROGRESS_KEY = "cuda-backend"
 
 # The current expected CUDA libs version.  Bump this when we change the
 # CUDA toolkit version or torch's CUDA dependency changes (e.g. cu126 -> cu128).
-CUDA_LIBS_VERSION = "cu128-v1"
+CUDA_LIBS_VERSION = "cu128-v2"
 
 # Prevents concurrent download_cuda_binary() calls from racing on the same
 # temp file.  The auto-update background task and the manual HTTP endpoint

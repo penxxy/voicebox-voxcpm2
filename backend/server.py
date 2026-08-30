@@ -48,6 +48,15 @@ if "--version" in sys.argv:
     print(f"voicebox-server {__version__}")
     sys.exit(0)
 
+# Run Seed-VC in a separate process while reusing this frozen executable's
+# complete Python/CUDA archive. This avoids a second, brittle ML runtime.
+if "--seedvc-worker" in sys.argv:
+    sys.argv.remove("--seedvc-worker")
+    from backend.workers.seedvc_worker import main as run_seedvc_worker
+
+    run_seedvc_worker()
+    sys.exit(0)
+
 # Detect backend variant from binary name BEFORE importing backend modules
 # so that env-var guards in app.py (e.g. HSA_OVERRIDE_GFX_VERSION) fire at import time.
 _binary_name = os.path.basename(sys.executable).lower()

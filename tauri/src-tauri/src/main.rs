@@ -426,7 +426,7 @@ async fn start_server(
     println!("=================================================================");
     println!("Starting voicebox-server sidecar");
     println!("Shared Voicebox data directory: {:?}", data_dir);
-    println!("voicebox-voxcpm2 runtime directory: {:?}", runtime_dir);
+    println!("Voicebox Extended runtime directory: {:?}", runtime_dir);
     println!("Remote mode: {}", remote.unwrap_or(false));
 
     // Check for ROCm backend in data directory (onedir layout: backends/rocm/)

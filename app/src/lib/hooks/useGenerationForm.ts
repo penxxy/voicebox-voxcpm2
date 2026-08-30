@@ -28,6 +28,8 @@ const generationSchema = z.object({
       'tada',
       'kokoro',
       'voxcpm',
+      'indextts',
+      'dots_tts',
     ])
     .optional(),
   personality: z.boolean().optional(),
@@ -103,6 +105,10 @@ export function useGenerationForm(options: UseGenerationFormOptions = {}) {
                   ? 'kokoro'
                   : engine === 'voxcpm'
                     ? 'voxcpm2'
+                    : engine === 'indextts'
+                      ? 'indextts-2.5'
+                      : engine === 'dots_tts'
+                        ? 'dots-tts-soar'
                   : engine === 'qwen_custom_voice'
                     ? `qwen-custom-voice-${data.modelSize}`
                     : `qwen-tts-${data.modelSize}`;
@@ -121,6 +127,10 @@ export function useGenerationForm(options: UseGenerationFormOptions = {}) {
                   ? 'Kokoro 82M'
                   : engine === 'voxcpm'
                     ? 'VoxCPM2 2B'
+                    : engine === 'indextts'
+                      ? 'IndexTTS 2.5'
+                      : engine === 'dots_tts'
+                        ? 'dots.tts SOAR'
                   : engine === 'qwen_custom_voice'
                     ? data.modelSize === '1.7B'
                       ? 'Qwen CustomVoice 1.7B'
@@ -145,7 +155,8 @@ export function useGenerationForm(options: UseGenerationFormOptions = {}) {
       const hasModelSizes =
         engine === 'qwen' || engine === 'qwen_custom_voice' || engine === 'tada';
       // Base Qwen3-TTS accepts the kwarg but ignores it.
-      const supportsInstruct = engine === 'qwen_custom_voice' || engine === 'voxcpm';
+      const supportsInstruct =
+        engine === 'qwen_custom_voice' || engine === 'voxcpm' || engine === 'indextts';
       const effectsChain = options.getEffectsChain?.();
       // This now returns immediately with status="generating"
       const result = await generation.mutateAsync({

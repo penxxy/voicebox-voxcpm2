@@ -1,6 +1,6 @@
 {
-  "name": "voicebox-voxcpm2",
-  "version": "0.5.0-voxcpm2.1",
+  "name": "voicebox-extended",
+  "version": "0.5.0-3",
   "private": true,
   "workspaces": [
     "app",

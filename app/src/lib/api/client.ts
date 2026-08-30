@@ -36,6 +36,8 @@ import type {
   TranscriptionResponse,
   VoiceProfileCreate,
   VoiceProfileResponse,
+  VoiceConversionListResponse,
+  VoiceConversionResponse,
   WhisperModelSize,
   CaptureListResponse,
   CaptureResponse,
@@ -954,6 +956,38 @@ class ApiClient {
 
   async disconnectCloud(): Promise<CloudStatus> {
     return this.request<CloudStatus>('/cloud/disconnect', { method: 'POST' });
+  }
+
+  // Voice conversion (Seed-VC) is intentionally separate from TTS generation.
+  async createVoiceConversion(formData: FormData): Promise<VoiceConversionResponse> {
+    const response = await fetch(`${this.getBaseUrl()}/voice-conversions`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ detail: response.statusText }));
+      throw new Error(formatErrorDetail(error.detail, `HTTP error! status: ${response.status}`));
+    }
+    return response.json();
+  }
+
+  async listVoiceConversions(limit = 30, offset = 0): Promise<VoiceConversionListResponse> {
+    return this.request<VoiceConversionListResponse>(
+      `/voice-conversions?limit=${limit}&offset=${offset}`,
+    );
+  }
+
+  async cancelVoiceConversion(id: string): Promise<void> {
+    await this.request(`/voice-conversions/${id}/cancel`, { method: 'POST' });
+  }
+
+  async deleteVoiceConversion(id: string): Promise<void> {
+    await this.request(`/voice-conversions/${id}`, { method: 'DELETE' });
+  }
+
+  getVoiceConversionAudioUrl(id: string, role: 'source' | 'target' | 'output' = 'output'): string {
+    const endpoint = role === 'output' ? 'audio' : role;
+    return `${this.getBaseUrl()}/voice-conversions/${id}/${endpoint}`;
   }
 }
 

@@ -23,6 +23,8 @@ const ENGINE_DISPLAY_NAMES: Record<string, string> = {
   kokoro: 'Kokoro',
   qwen_custom_voice: 'CustomVoice',
   voxcpm: 'VoxCPM2',
+  indextts: 'IndexTTS 2.5',
+  dots_tts: 'dots.tts',
 };
 
 interface ProfileCardProps {

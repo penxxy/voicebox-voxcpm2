@@ -75,6 +75,12 @@ const MODEL_DESCRIPTIONS: Record<string, string> = {
     'Qwen3-TTS CustomVoice 0.6B by Alibaba. Lightweight version with the same 9 preset voices and instruct control. Faster inference for lower-end hardware.',
   voxcpm2:
     'VoxCPM2 2B by OpenBMB. Supports 30 languages, 48 kHz voice cloning, text-based voice design, and natural-language delivery control. Requires the Windows CUDA backend in this build.',
+  'indextts-2.5':
+    'IndexTTS 2.5 by Bilibili. Expressive zero-shot voice cloning with text-guided emotion and duration control. Runs in an isolated Windows CUDA worker.',
+  'dots-tts-soar':
+    'dots.tts SOAR by dots.studio. Multilingual zero-shot voice cloning with strong speaker similarity and generation stability. Requires the Windows CUDA backend.',
+  'seed-vc-v2':
+    'Seed-VC V2 converts an existing recording to another voice while preserving its words and timing. The optional style mode can also transfer delivery and expression.',
   'whisper-base':
     'Smallest Whisper model (74M parameters). Fast transcription with moderate accuracy.',
   'whisper-small':
@@ -417,14 +423,18 @@ export function ModelManagement() {
         m.model_name.startsWith('chatterbox') ||
         m.model_name.startsWith('tada') ||
         m.model_name.startsWith('kokoro') ||
-        m.model_name === 'voxcpm2',
+        m.model_name === 'voxcpm2' ||
+        m.model_name === 'indextts-2.5' ||
+        m.model_name === 'dots-tts-soar',
     ) ?? [];
   const whisperModels = modelStatus?.models.filter((m) => m.model_name.startsWith('whisper')) ?? [];
   const llmModels = modelStatus?.models.filter((m) => m.model_name.startsWith('qwen3-')) ?? [];
+  const conversionModels = modelStatus?.models.filter((m) => m.model_name === 'seed-vc-v2') ?? [];
 
   // Build sections
   const sections: { label: string; models: ModelStatus[] }[] = [
     { label: t('models.sections.voiceGeneration'), models: voiceModels },
+    { label: t('models.sections.voiceConversion', 'Voice conversion'), models: conversionModels },
     { label: t('models.sections.transcription'), models: whisperModels },
     { label: t('models.sections.languageModels'), models: llmModels },
   ];

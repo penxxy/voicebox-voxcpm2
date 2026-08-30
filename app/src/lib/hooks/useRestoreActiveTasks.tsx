@@ -81,6 +81,8 @@ export const MODEL_DISPLAY_NAMES: Record<string, string> = {
   'qwen-tts-1.7B': 'Qwen TTS 1.7B',
   'qwen-tts-0.6B': 'Qwen TTS 0.6B',
   voxcpm2: 'VoxCPM2 2B',
+  'indextts-2.5': 'IndexTTS 2.5',
+  'dots-tts-soar': 'dots.tts SOAR',
   'whisper-base': 'Whisper Base',
   'whisper-small': 'Whisper Small',
   'whisper-medium': 'Whisper Medium',

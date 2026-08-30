@@ -366,6 +366,12 @@ async def _run_shutdown() -> None:
         llm.unload_llm_model()
     except Exception:
         logger.exception("Failed to unload LLM model")
+    try:
+        from .voice_conversion.seedvc_client import get_seedvc_client
+
+        get_seedvc_client().stop()
+    except Exception:
+        logger.exception("Failed to stop Seed-VC worker")
 
 
 app = create_app()

@@ -17,6 +17,27 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
+def find_seedvc_source(repo_root: Path) -> Path:
+    """Resolve the pinned Seed-VC source tree included in CUDA builds."""
+    candidates = []
+    if configured := os.getenv("VOICEBOX_SEEDVC_SOURCE"):
+        candidates.append(Path(configured))
+    candidates.extend(
+        [
+            repo_root / ".seedvc-source",
+            repo_root / "third_party" / "seed-vc",
+            Path("E:/open-tools/seed-vc"),
+        ]
+    )
+    for candidate in candidates:
+        if (candidate / "configs" / "v2" / "vc_wrapper.yaml").is_file():
+            return candidate.resolve()
+    raise RuntimeError(
+        "Seed-VC source is required for CUDA builds. Run `just setup-seedvc-worker` "
+        "or set VOICEBOX_SEEDVC_SOURCE."
+    )
+
+
 def is_apple_silicon():
     """Check if running on Apple Silicon."""
     return platform.system() == "Darwin" and platform.machine() == "arm64"
@@ -122,6 +143,22 @@ def build_server(cuda=False, rocm=False):
             "backend.backends.qwen_custom_voice_backend",
             "--hidden-import",
             "backend.backends.voxcpm_backend",
+            "--hidden-import",
+            "backend.backends.indextts_backend",
+            "--hidden-import",
+            "backend.backends.dots_tts_backend",
+            "--hidden-import",
+            "backend.voice_conversion",
+            "--hidden-import",
+            "backend.voice_conversion.service",
+            "--hidden-import",
+            "backend.voice_conversion.seedvc_client",
+            "--hidden-import",
+            "backend.voice_conversion.model_manager",
+            "--hidden-import",
+            "backend.routes.voice_conversions",
+            "--hidden-import",
+            "backend.workers.seedvc_worker",
             "--collect-all",
             "voxcpm",
             "--hidden-import",
@@ -355,9 +392,44 @@ def build_server(cuda=False, rocm=False):
                 [
                     "--hidden-import",
                     "torch.backends.cudnn",
+                    "--collect-all",
+                    "dots_tts",
+                    "--collect-all",
+                    "wetext",
+                    # wetext imports contractions at runtime. The package reads
+                    # its JSON dictionaries from disk, so PyInstaller's module
+                    # analysis alone is insufficient.
+                    "--collect-all",
+                    "contractions",
+                    # Seed-VC is launched through this same frozen binary in
+                    # worker mode. Its source is bundled as data below, so its
+                    # dynamically imported runtime packages must be explicit.
+                    "--collect-all",
+                    "hydra",
+                    "--collect-all",
+                    "omegaconf",
+                    "--hidden-import",
+                    "munch",
+                    "--collect-all",
+                    "einops",
+                    "--collect-all",
+                    "pydub",
+                    "--hidden-import",
+                    "yaml",
                 ]
             )
         args.extend(gpu_hidden)
+
+    if cuda:
+        seedvc_source = find_seedvc_source(backend_dir.parent)
+        logger.info("Bundling Seed-VC source from: %s", seedvc_source)
+        for source, destination in (
+            (seedvc_source / "configs", "seedvc/configs"),
+            (seedvc_source / "modules", "seedvc/modules"),
+            (seedvc_source / "hf_utils.py", "seedvc"),
+            (seedvc_source / "LICENSE", "seedvc"),
+        ):
+            args.extend(["--add-data", f"{source}{os.pathsep}{destination}"])
 
     if rocm:
         # rocm_sdk imports its backend packages dynamically via

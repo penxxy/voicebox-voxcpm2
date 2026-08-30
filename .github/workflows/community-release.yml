@@ -1,10 +1,10 @@
-name: voicebox-voxcpm2 Release
+name: Voicebox Extended Release
 
 on:
   workflow_dispatch:
   push:
     tags:
-      - "v*-voxcpm2.*"
+      - "v*-extended.*"
 
 permissions:
   contents: write
@@ -69,7 +69,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           body_path: RELEASE_NOTES.md
-          prerelease: true
+          prerelease: false
           files: |
             release-assets/*.exe
             release-assets/*.sha256
@@ -93,11 +93,22 @@ jobs:
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pyinstaller
+          pip install pyinstaller uv
           pip install -r backend/requirements.txt
           pip install --no-deps chatterbox-tts
           pip install --no-deps hume-tada
+          pip install --no-deps "git+https://github.com/rednote-hilab/dots.tts.git@32407a55228630475c48ecdb2c4e2c0f9c09e030"
           pip install torch==2.11.0 torchvision==0.26.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu128 --force-reinstall --no-deps
+
+      - name: Install isolated IndexTTS 2.5 worker runtime
+        run: |
+          uv pip install --python python --target .indextts-runtime --upgrade --no-deps "git+https://github.com/index-tts/index-tts.git@ee40fa7d6c6b8a2c7f06105f9f1e65775b74868c" openai-whisper cn2an jieba json5 munch omegaconf sentencepiece textstat g2p-en fugashi unidic-lite descript-audiotools==0.7.2 librosa==0.10.2.post1 ffmpeg-python
+          uv pip install --python python --target .indextts-runtime --upgrade transformers==4.52.1 tokenizers==0.21.0 numpy==2.2.6 numba==0.63.0 safetensors==0.5.2
+
+      - name: Fetch Seed-VC V2 source
+        run: |
+          git clone https://github.com/Plachtaa/seed-vc.git .seedvc-source
+          git -C .seedvc-source checkout --detach 51383efd921027683c89e5348211d93ff12ac2a8
 
       - name: Verify CUDA-enabled torch build
         run: |
@@ -107,23 +118,26 @@ jobs:
         working-directory: backend
         env:
           TORCH_CUDA_ARCH_LIST: "8.0;8.6;8.9;9.0;12.0+PTX"
-        run: python build_binary.py --cuda
+        run: |
+          python build_binary.py --cuda
+          python build_indextts_worker.py
+          Copy-Item "dist/indextts-worker" "dist/voicebox-server-cuda/indextts-worker" -Recurse
 
       - name: Split CUDA server and runtime libraries
         run: |
-          python scripts/package_cuda.py backend/dist/voicebox-server-cuda/ --output release-assets/ --cuda-libs-version cu128-v1 --torch-compat ">=2.11.0,<2.12.0"
+          python scripts/package_cuda.py backend/dist/voicebox-server-cuda/ --output release-assets/ --cuda-libs-version cu128-v2 --torch-compat ">=2.11.0,<2.12.0"
 
       - name: Publish CUDA assets
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           body_path: RELEASE_NOTES.md
-          prerelease: true
+          prerelease: false
           files: |
             release-assets/voicebox-server-cuda.tar.gz
             release-assets/voicebox-server-cuda.tar.gz.sha256
-            release-assets/cuda-libs-cu128-v1.tar.gz
-            release-assets/cuda-libs-cu128-v1.tar.gz.sha256
+            release-assets/cuda-libs-cu128-v2.tar.gz
+            release-assets/cuda-libs-cu128-v2.tar.gz.sha256
             release-assets/cuda-libs.json
 
       - uses: actions/upload-artifact@v4

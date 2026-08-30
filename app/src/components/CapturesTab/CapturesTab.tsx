@@ -269,7 +269,7 @@ export function CapturesTab() {
       // override fall through to whatever the backend picks.
       const engine = voice.default_engine as
         | 'qwen' | 'qwen_custom_voice' | 'luxtts' | 'chatterbox'
-        | 'chatterbox_turbo' | 'tada' | 'kokoro' | 'voxcpm'
+        | 'chatterbox_turbo' | 'tada' | 'kokoro' | 'voxcpm' | 'indextts' | 'dots_tts'
         | undefined;
       return apiClient.generateSpeech({
         profile_id: voice.id,

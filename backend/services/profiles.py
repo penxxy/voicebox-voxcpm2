@@ -24,7 +24,16 @@ from ..utils.images import process_avatar, validate_image
 
 logger = logging.getLogger(__name__)
 
-CLONING_ENGINES = {"qwen", "luxtts", "chatterbox", "chatterbox_turbo", "tada", "voxcpm"}
+CLONING_ENGINES = {
+    "qwen",
+    "luxtts",
+    "chatterbox",
+    "chatterbox_turbo",
+    "tada",
+    "voxcpm",
+    "indextts",
+    "dots_tts",
+}
 
 
 def _profile_to_response(

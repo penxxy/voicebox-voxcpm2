@@ -16,6 +16,7 @@
     "stories": "Stories",
     "captures": "Captures",
     "voices": "Voices",
+    "convert": "Voice conversion",
     "effects": "Effects",
     "audio": "Audio",
     "models": "Models",
@@ -1200,6 +1201,7 @@
     "unknownSize": "Unknown size",
     "sections": {
       "voiceGeneration": "Voice Generation",
+      "voiceConversion": "Voice Conversion",
       "transcription": "Transcription",
       "languageModels": "Language Models"
     },

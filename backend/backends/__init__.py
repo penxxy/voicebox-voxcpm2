@@ -216,6 +216,8 @@ TTS_ENGINES = {
     "tada": "TADA",
     "kokoro": "Kokoro",
     "voxcpm": "VoxCPM2",
+    "indextts": "IndexTTS 2.5",
+    "dots_tts": "dots.tts SOAR",
 }
 
 LLM_ENGINES = {
@@ -372,6 +374,29 @@ def _get_non_qwen_tts_configs() -> list[ModelConfig]:
             ],
         ),
         ModelConfig(
+            model_name="indextts-2.5",
+            display_name="IndexTTS 2.5 (Windows CUDA)",
+            engine="indextts",
+            hf_repo_id="IndexTeam/IndexTTS-2.5",
+            model_size="2.5",
+            size_mb=5300,
+            supports_instruct=True,
+            languages=["zh", "en", "ja", "es", "ar"],
+        ),
+        ModelConfig(
+            model_name="dots-tts-soar",
+            display_name="dots.tts SOAR (Windows CUDA)",
+            engine="dots_tts",
+            hf_repo_id="dots-studio/dots.tts-soar",
+            model_size="SOAR",
+            size_mb=5000,
+            languages=[
+                "ar", "yue", "zh", "cs", "nl", "en", "fi", "fr", "de", "el",
+                "hi", "id", "it", "ja", "ko", "pl", "pt", "ro", "ru", "es",
+                "th", "tr", "uk", "vi",
+            ],
+        ),
+        ModelConfig(
             model_name="kokoro",
             display_name="Kokoro 82M",
             engine="kokoro",
@@ -474,6 +499,21 @@ def _get_qwen_llm_configs() -> list[ModelConfig]:
     ]
 
 
+def get_voice_conversion_model_configs() -> list[ModelConfig]:
+    """Models that transform existing audio rather than synthesize text."""
+    return [
+        ModelConfig(
+            model_name="seed-vc-v2",
+            display_name="Seed-VC V2 (Windows CUDA)",
+            engine="seedvc",
+            hf_repo_id="Plachta/Seed-VC",
+            model_size="V2",
+            size_mb=900,
+            languages=[],
+        )
+    ]
+
+
 def get_all_model_configs() -> list[ModelConfig]:
     """Return the full list of model configs (TTS + STT + LLM)."""
     return (
@@ -482,6 +522,7 @@ def get_all_model_configs() -> list[ModelConfig]:
         + _get_non_qwen_tts_configs()
         + _get_whisper_configs()
         + _get_qwen_llm_configs()
+        + get_voice_conversion_model_configs()
     )
 
 
@@ -567,6 +608,15 @@ def unload_model_by_config(config: ModelConfig) -> bool:
     from . import get_tts_backend_for_engine
     from ..services import tts, transcribe, llm as llm_service
 
+    if config.engine == "seedvc":
+        from ..voice_conversion.seedvc_client import get_seedvc_client
+
+        client = get_seedvc_client()
+        if client.loaded:
+            client.stop()
+            return True
+        return False
+
     if config.engine == "whisper":
         whisper_model = transcribe.get_whisper_model()
         if whisper_model.is_loaded() and whisper_model.model_size == config.model_size:
@@ -612,6 +662,10 @@ def check_model_loaded(config: ModelConfig) -> bool:
     from ..services import tts, transcribe, llm as llm_service
 
     try:
+        if config.engine == "seedvc":
+            from ..voice_conversion.seedvc_client import get_seedvc_client
+
+            return get_seedvc_client().loaded
         if config.engine == "whisper":
             whisper_model = transcribe.get_whisper_model()
             return whisper_model.is_loaded() and getattr(whisper_model, "model_size", None) == config.model_size
@@ -641,6 +695,11 @@ def get_model_load_func(config: ModelConfig):
     """Return a callable that loads/downloads the model."""
     from . import get_tts_backend_for_engine
     from ..services import tts, transcribe, llm as llm_service
+
+    if config.engine == "seedvc":
+        from ..voice_conversion.seedvc_client import get_seedvc_client
+
+        return get_seedvc_client().ensure_loaded
 
     if config.engine == "whisper":
         return lambda: transcribe.get_whisper_model().load_model(config.model_size)
@@ -723,6 +782,14 @@ def get_tts_backend_for_engine(engine: str) -> TTSBackend:
             from .voxcpm_backend import VoxCPM2Backend
 
             backend = VoxCPM2Backend()
+        elif engine == "indextts":
+            from .indextts_backend import IndexTTS25Backend
+
+            backend = IndexTTS25Backend()
+        elif engine == "dots_tts":
+            from .dots_tts_backend import DotsTTSBackend
+
+            backend = DotsTTSBackend()
         elif engine == "qwen_custom_voice":
             from .qwen_custom_voice_backend import QwenCustomVoiceBackend
 
@@ -798,3 +865,14 @@ def reset_backends():
     _tts_backends.clear()
     _stt_backend = None
     _llm_backends.clear()
+
+
+def unload_all_tts_backends() -> None:
+    """Release loaded TTS engines before a memory-heavy non-TTS GPU job."""
+    for backend in list(_tts_backends.values()):
+        try:
+            if backend.is_loaded():
+                backend.unload_model()
+        except Exception:
+            # A failed optional backend must not prevent another GPU workflow.
+            pass

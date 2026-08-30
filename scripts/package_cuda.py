@@ -9,7 +9,7 @@ Takes the PyInstaller --onedir output directory and splits it into:
 Usage:
     python scripts/package_cuda.py backend/dist/voicebox-server-cuda/
     python scripts/package_cuda.py backend/dist/voicebox-server-cuda/ --output release-assets/
-    python scripts/package_cuda.py backend/dist/voicebox-server-cuda/ --cuda-libs-version cu128-v1
+    python scripts/package_cuda.py backend/dist/voicebox-server-cuda/ --cuda-libs-version cu128-v2
 """
 
 import argparse
@@ -104,6 +104,18 @@ def validate_frozen_metadata(onedir_path: Path) -> None:
             "Frozen CUDA backend is missing torchcodec distribution metadata. "
             "Transformers will detect the bundled torchcodec module but fail "
             "while importing AutoProcessor, breaking Qwen TTS engines."
+        )
+    seedvc_config = (
+        onedir_path
+        / "_internal"
+        / "seedvc"
+        / "configs"
+        / "v2"
+        / "vc_wrapper.yaml"
+    )
+    if not seedvc_config.is_file():
+        raise RuntimeError(
+            "Frozen CUDA backend is missing the bundled Seed-VC V2 config."
         )
 
 
@@ -220,8 +232,8 @@ def main():
     parser.add_argument(
         "--cuda-libs-version",
         type=str,
-        default="cu128-v1",
-        help="Version string for the CUDA libs archive (default: cu128-v1)",
+        default="cu128-v2",
+        help="Version string for the CUDA libs archive (default: cu128-v2)",
     )
     parser.add_argument(
         "--torch-compat",

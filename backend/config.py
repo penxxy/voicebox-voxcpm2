@@ -136,6 +136,13 @@ def get_captures_dir() -> Path:
     return path
 
 
+def get_voice_conversions_dir() -> Path:
+    """Get isolated storage for voice-conversion inputs and outputs."""
+    path = _data_dir / "voice_conversions"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 def get_cache_dir() -> Path:
     """Get cache directory path."""
     path = _data_dir / "cache"

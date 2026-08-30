@@ -28,6 +28,8 @@ const ENGINE_OPTIONS = [
   { value: 'tada:3B', label: 'TADA 3B Multilingual', engine: 'tada' },
   { value: 'kokoro', label: 'Kokoro 82M', engine: 'kokoro' },
   { value: 'voxcpm', label: 'VoxCPM2 2B', engine: 'voxcpm' },
+  { value: 'indextts', label: 'IndexTTS 2.5', engine: 'indextts' },
+  { value: 'dots_tts', label: 'dots.tts SOAR', engine: 'dots_tts' },
 ] as const;
 
 const ENGINE_DESCRIPTIONS: Record<string, string> = {
@@ -39,13 +41,17 @@ const ENGINE_DESCRIPTIONS: Record<string, string> = {
   tada: 'HumeAI, 700s+ coherent audio',
   kokoro: '82M params, CPU realtime, 8 langs',
   voxcpm: '48kHz cloning and voice design, Windows CUDA',
+  indextts: 'Expressive cloning and emotion control, Windows CUDA',
+  dots_tts: 'High-similarity multilingual cloning, Windows CUDA',
 };
 
 /** Engines that only support English and should force language to 'en' on select. */
 const ENGLISH_ONLY_ENGINES = new Set(['luxtts', 'chatterbox_turbo']);
 
 /** Engines that support cloned (reference audio) profiles. */
-const CLONING_ENGINES = new Set(['qwen', 'luxtts', 'chatterbox', 'chatterbox_turbo', 'tada', 'voxcpm']);
+const CLONING_ENGINES = new Set([
+  'qwen', 'luxtts', 'chatterbox', 'chatterbox_turbo', 'tada', 'voxcpm', 'indextts', 'dots_tts',
+]);
 
 function getAvailableOptions(selectedProfile?: VoiceProfileResponse | null) {
   if (!selectedProfile) return ENGINE_OPTIONS;

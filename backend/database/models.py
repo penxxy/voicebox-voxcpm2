@@ -85,6 +85,31 @@ class Generation(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class VoiceConversion(Base):
+    """A Seed-VC conversion kept separate from text-to-speech generations."""
+
+    __tablename__ = "voice_conversions"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    source_kind = Column(String, nullable=False, default="upload")
+    source_id = Column(String, nullable=True)
+    source_audio_path = Column(String, nullable=False)
+    target_kind = Column(String, nullable=False, default="upload")
+    target_profile_id = Column(String, ForeignKey("profiles.id"), nullable=True)
+    target_sample_id = Column(String, ForeignKey("profile_samples.id"), nullable=True)
+    target_audio_path = Column(String, nullable=False)
+    output_audio_path = Column(String, nullable=True)
+    mode = Column(String, nullable=False, default="timbre")
+    parameters = Column(JSON, nullable=False, default=dict)
+    status = Column(String, nullable=False, default="queued")
+    stage = Column(String, nullable=False, default="queued")
+    progress = Column(Integer, nullable=False, default=0)
+    error = Column(Text, nullable=True)
+    duration = Column(Float, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
 class Story(Base):
     """A story that sequences multiple generations."""
 

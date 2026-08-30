@@ -2,21 +2,23 @@
   <img src=".github/assets/icon-dark.webp" alt="Voicebox" width="120" height="120" />
 </p>
 
-<h1 align="center">Voicebox</h1>
+<h1 align="center">Voicebox Extended</h1>
 
 > [!IMPORTANT]
 > This branch is an **unofficial, one-time Windows CUDA community build** that adds
-> VoxCPM2 voice cloning, text-based voice design, and delivery instructions to
+> VoxCPM2, IndexTTS 2.5, and dots.tts SOAR voice cloning, plus Seed-VC V2
+> voice conversion, to
 > [Voicebox](https://github.com/jamiepine/voicebox). It is not an official Voicebox
 > release and does not promise future upstream merges or maintenance.
 
-## voicebox-voxcpm2
+## Voicebox Extended
 
-- Windows 10/11 x64 and an NVIDIA GPU are required for VoxCPM2.
+- Windows 10/11 x64 and an NVIDIA GPU are required for the added engines and voice conversion.
 - Install the desktop package from this repository's GitHub Release.
 - In **Settings > GPU Acceleration**, install or select the CUDA backend.
-- VoxCPM2 model weights download from the official `openbmb/VoxCPM2` repository on first use.
+- Model weights download from each project's official Hugging Face repository on first use.
 - Existing Voicebox profiles, samples, history, backend settings, and the default model cache are shared.
+- The **Voice Conversion** workspace replaces the timbre of an existing recording while preserving its words and timing.
 - The installation, local port, WebView preferences, and GPU backend runtime remain isolated, so both apps can coexist.
 
 See [COMMUNITY_BUILD.md](COMMUNITY_BUILD.md) for capabilities, limitations, and release scope.
@@ -28,11 +30,11 @@ See [COMMUNITY_BUILD.md](COMMUNITY_BUILD.md) for capabilities, limitations, and 
 </p>
 
 <p align="center">
-  <a href="https://github.com/penxxy/voicebox-voxcpm2/releases">
-    <img src="https://img.shields.io/github/downloads/penxxy/voicebox-voxcpm2/total?style=flat&color=blue" alt="voicebox-voxcpm2 downloads" />
+  <a href="https://github.com/penxxy/voicebox-extended/releases">
+    <img src="https://img.shields.io/github/downloads/penxxy/voicebox-extended/total?style=flat&color=blue" alt="Voicebox Extended downloads" />
   </a>
-  <a href="https://github.com/penxxy/voicebox-voxcpm2/releases/latest">
-    <img src="https://img.shields.io/github/v/release/penxxy/voicebox-voxcpm2?style=flat" alt="voicebox-voxcpm2 release" />
+  <a href="https://github.com/penxxy/voicebox-extended/releases/latest">
+    <img src="https://img.shields.io/github/v/release/penxxy/voicebox-extended?style=flat" alt="Voicebox Extended release" />
   </a>
   <a href="https://github.com/jamiepine/voicebox/stargazers">
     <img src="https://img.shields.io/github/stars/jamiepine/voicebox?style=flat" alt="Stars" />
@@ -126,7 +128,7 @@ The two cloud incumbents sit on opposite halves of the voice I/O loop — Eleven
 
 ### Multi-Engine Voice Cloning
 
-Seven TTS engines with different strengths, switchable per-generation:
+Ten TTS engines with different strengths, switchable per-generation:
 
 | Engine                      | Languages | Strengths                                                                                                                                |
 | --------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -137,6 +139,9 @@ Seven TTS engines with different strengths, switchable per-generation:
 | **Chatterbox Turbo**        | English   | Fast 350M model with paralinguistic emotion/sound tags                                                                                   |
 | **TADA** (1B / 3B)          | 10        | HumeAI speech-language model — 700s+ coherent audio, text-acoustic dual alignment                                                        |
 | **Kokoro**                  | 8         | 50 curated preset voices, tiny 82M model, fast CPU inference                                                                             |
+| **VoxCPM2**                 | 30        | 48 kHz multilingual cloning and natural-language delivery control; Windows CUDA                                                         |
+| **IndexTTS 2.5**            | 5         | Expressive cloning with text-guided emotion control; Windows CUDA                                                                         |
+| **dots.tts SOAR**           | 24        | High-similarity multilingual zero-shot cloning; Windows CUDA                                                                              |
 
 ### Emotions & Paralinguistic Tags
 

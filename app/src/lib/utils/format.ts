@@ -58,6 +58,8 @@ const ENGINE_DISPLAY_NAMES: Record<string, string> = {
   chatterbox: 'Chatterbox',
   chatterbox_turbo: 'Chatterbox Turbo',
   voxcpm: 'VoxCPM2',
+  indextts: 'IndexTTS 2.5',
+  dots_tts: 'dots.tts',
 };
 
 export function formatEngineName(engine?: string, modelSize?: string): string {

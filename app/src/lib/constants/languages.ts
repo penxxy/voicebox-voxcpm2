@@ -11,6 +11,7 @@
 /** All languages that any engine supports. */
 export const ALL_LANGUAGES = {
   ar: 'Arabic',
+  cs: 'Czech',
   da: 'Danish',
   de: 'German',
   el: 'Greek',
@@ -32,13 +33,16 @@ export const ALL_LANGUAGES = {
   no: 'Norwegian',
   pl: 'Polish',
   pt: 'Portuguese',
+  ro: 'Romanian',
   ru: 'Russian',
   sv: 'Swedish',
   sw: 'Swahili',
   th: 'Thai',
   tl: 'Tagalog',
   tr: 'Turkish',
+  uk: 'Ukrainian',
   vi: 'Vietnamese',
+  yue: 'Cantonese',
   zh: 'Chinese',
 } as const;
 
@@ -81,6 +85,12 @@ export const ENGINE_LANGUAGES: Record<string, readonly LanguageCode[]> = {
     'ar', 'my', 'zh', 'da', 'nl', 'en', 'fi', 'fr', 'de', 'el',
     'he', 'hi', 'id', 'it', 'ja', 'km', 'ko', 'lo', 'ms', 'no',
     'pl', 'pt', 'ru', 'es', 'sw', 'sv', 'tl', 'th', 'tr', 'vi',
+  ],
+  indextts: ['zh', 'en', 'ja', 'es', 'ar'],
+  dots_tts: [
+    'ar', 'yue', 'zh', 'cs', 'nl', 'en', 'fi', 'fr', 'de', 'el',
+    'hi', 'id', 'it', 'ja', 'ko', 'pl', 'pt', 'ro', 'ru', 'es',
+    'th', 'tr', 'uk', 'vi',
   ],
 } as const;
 

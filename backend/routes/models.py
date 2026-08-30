@@ -326,6 +326,12 @@ async def get_model_status():
                 except Exception:
                     pass
 
+            if config["model_name"] == "seed-vc-v2":
+                from ..voice_conversion.model_manager import is_seedvc_cached, seedvc_cache_size_mb
+
+                downloaded = is_seedvc_cached()
+                size_mb = seedvc_cache_size_mb() if downloaded else None
+
             try:
                 loaded = config["check_loaded"]()
             except Exception:
@@ -442,6 +448,12 @@ async def delete_model(model_name: str):
 
     try:
         unload_model_by_config(config)
+
+        if model_name == "seed-vc-v2":
+            from ..voice_conversion.model_manager import delete_seedvc_cache
+
+            delete_seedvc_cache()
+            return {"message": "Model seed-vc-v2 deleted successfully"}
 
         cache_dir = hf_constants.HF_HUB_CACHE
         repo_cache_dir = Path(cache_dir) / ("models--" + hf_repo_id.replace("/", "--"))

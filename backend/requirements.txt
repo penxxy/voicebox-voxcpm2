@@ -17,6 +17,14 @@ qwen-tts>=0.0.5
 # VoxCPM2 community Windows CUDA engine
 voxcpm @ git+https://github.com/OpenBMB/VoxCPM.git@616d3d3e630a9c96c2853250eef91b0f39dcd5fa
 
+# dots.tts is installed --no-deps in setup because its NumPy lower bound
+# conflicts with Voicebox. These are the additional runtime dependencies that
+# are not already supplied by the main environment.
+torchdiffeq>=0.2.5
+langcodes[data]>=3.5.0
+lingua-language-detector>=2.2.0
+wetext>=0.1.4; sys_platform == "win32"
+
 # LuxTTS (voice cloning engine)
 # piper-phonemize needs custom index (no PyPI wheels)
 --find-links https://k2-fsa.github.io/icefall/piper_phonemize.html
@@ -57,10 +65,17 @@ unidic-lite>=1.0.8
 
 # Audio processing
 librosa>=0.10.0
-soundfile>=0.12.0
+soundfile>=0.13.1
 numpy>=1.24.0,<2.0
 numba>=0.60.0,<0.61.0
 pedalboard>=0.9.0
+
+# Seed-VC V2 voice conversion worker (model source is bundled separately)
+hydra-core>=1.3.2
+munch>=4.0.0
+einops>=0.8.0
+pydub>=0.25.1
+PyYAML>=6.0
 
 # HTTP client (for CUDA backend download)
 httpx>=0.27.0

@@ -117,15 +117,16 @@ class VoxCPM2Backend:
         voice_type = voice_prompt.get("voice_type", "cloned")
         ref_audio = voice_prompt.get("ref_audio")
         ref_text = (voice_prompt.get("ref_text") or "").strip()
+        control = (instruct or "").strip()
 
         if voice_type == "designed":
-            design = (voice_prompt.get("design_prompt") or instruct or "").strip()
+            design = (voice_prompt.get("design_prompt") or control).strip()
             if design:
                 text = f"({design}){text}"
             ref_audio = None
             ref_text = ""
-        elif instruct and instruct.strip():
-            text = f"({instruct.strip()}){text}"
+        elif control:
+            text = f"({control}){text}"
 
         if ref_audio and not Path(ref_audio).exists():
             raise FileNotFoundError(f"Reference audio not found: {ref_audio}")
@@ -139,7 +140,13 @@ class VoxCPM2Backend:
             }
             if ref_audio:
                 kwargs["reference_wav_path"] = ref_audio
-                if ref_text:
+                # VoxCPM2 exposes controllable cloning and continuation-based
+                # high-fidelity cloning as separate modes. Its official CLI
+                # rejects --control together with --prompt-text. Combining
+                # them can make the control prefix audible while dropping the
+                # target text, so prompt continuation is only used when no
+                # delivery instruction is present.
+                if ref_text and not control:
                     kwargs["prompt_wav_path"] = ref_audio
                     kwargs["prompt_text"] = ref_text
 
