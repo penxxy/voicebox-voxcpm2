@@ -2,9 +2,6 @@ name: Voicebox Extended Release
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - "v*-extended.*"
 
 permissions:
   contents: write
